@@ -1,0 +1,136 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/*
+ * Daydream Project base styles. Colours, type and radii come from the design system via
+ * tokens.css; utilities like text-ink, text-h1, rounded-pill and max-w-content are generated from it.
+ */
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-size-adjust: from-font;
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Links: always underlined in running text (the purple alone is 2.1:1 against ink). */
+  a {
+    color: var(--color-link);
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-grass);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+    border-radius: var(--radius-sm);
+    transition: color 0.15s, background-color 0.15s, text-decoration-thickness 0.15s;
+  }
+  a:hover {
+    color: var(--color-link-hover);
+    background-color: var(--color-lavender);
+    text-decoration-thickness: 3px;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-grass);
+    outline-offset: 3px;
+  }
+  .on-ink :focus-visible {
+    outline-color: var(--color-lavender);
+  }
+
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}
+
+@layer components {
+  /* Navigation links: no underline at rest; underline on hover and on the current page. */
+  .nav-link {
+    color: inherit;
+    text-decoration-line: none;
+    padding-block: 0.75rem;
+  }
+  .nav-link:hover,
+  .nav-link[aria-current="page"] {
+    background: transparent;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0.75rem 1.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration-line: none;
+    transition: background-color 0.15s, color 0.15s, scale 0.15s;
+  }
+  .btn:active {
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.97;
+    }
+  }
+  .btn-primary { background: var(--color-grass); color: #fff; }
+  .btn-primary:hover { background: var(--color-link-hover); color: #fff; }
+  .btn-secondary { background: var(--color-ink); color: var(--color-page); }
+  .btn-secondary:hover { background: var(--color-link-hover); color: #fff; }
+  .btn-light { background: var(--color-page); color: var(--color-ink); }
+  .btn-light:hover { background: var(--color-lavender); color: var(--color-link-hover); }
+
+  .context-label {
+    display: inline-block;
+    padding: 0.3rem 0.875rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    white-space: nowrap;
+  }
+
+  /* Rich text coming from WordPress (case-study narratives, Studio page). */
+  .prose-dd {
+    max-width: var(--container-measure);
+  }
+  .prose-dd > * + * {
+    margin-block-start: 1.25em;
+  }
+  .prose-dd h2 { font-size: var(--text-h2); line-height: var(--text-h2--line-height); margin-block-start: 2em; }
+  .prose-dd h3 { font-size: var(--text-h3); line-height: var(--text-h3--line-height); margin-block-start: 1.75em; }
+  .prose-dd ul, .prose-dd ol { padding-inline-start: 1.25em; list-style: revert; }
+  .prose-dd blockquote { border-inline-start: 3px solid var(--color-grass); padding-inline-start: 1em; }
+  .prose-dd figcaption { color: var(--color-ink-muted); font-size: var(--text-small); margin-block-start: 0.5em; }
+  .prose-dd img { max-width: 100%; height: auto; }
+
+  @media (forced-colors: active) {
+    .btn, .context-label { border-color: CanvasText; }
+  }
+}
+
+/* The sky: noon gradient behind the header. */
+.sky-noon {
+  background: linear-gradient(180deg, var(--color-sky-noon) 0%, var(--color-sky-noon-mid) 50%, var(--color-sky-noon-low) 100%);
+}
