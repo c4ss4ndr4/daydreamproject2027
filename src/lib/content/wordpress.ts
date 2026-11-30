@@ -4,7 +4,7 @@ import { z } from "zod";
 /**
  * Low-level WordPress access. Server-only: credentials never reach the browser.
  *
- * Settings (environment variables, set in Vercel; see .env.example):
+ * Settings (environment variables, set in Netlify; see .env.example):
  *   DAYDREAM_WP_URL           https://cassandr.amarshall.site (unset = sample content)
  *   DAYDREAM_WP_USER          WordPress username for previews
  *   DAYDREAM_WP_APP_PASSWORD  an Application Password for that user, used only to read drafts

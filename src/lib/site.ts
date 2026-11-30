@@ -2,8 +2,9 @@
 export function siteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (explicit) return explicit.replace(/\/+$/, "");
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
-  return vercel ? `https://${vercel}` : "http://localhost:3000";
+  // Netlify: URL is the production site, DEPLOY_PRIME_URL the branch or deploy-preview URL.
+  const netlify = process.env.CONTEXT === "production" ? process.env.URL : process.env.DEPLOY_PRIME_URL;
+  return (netlify ?? "http://localhost:3000").replace(/\/+$/, "");
 }
 
 /** "2021", "2007–2009" or null. */

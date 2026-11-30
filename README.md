@@ -14,7 +14,7 @@ The website of Daydream Project, the studio of Cassandra Marshall. It is a headl
 | Motion | Motion (`motion/react`), with reduced-motion respected everywhere |
 | Content | WordPress REST API + `daydream/v1` endpoints, validated with Zod |
 | Fonts | Young Serif and Atkinson Hyperlegible, self-hosted with `next/font/local` |
-| Hosting | Vercel |
+| Hosting | Netlify (frontend) + DreamHost shared hosting (WordPress) |
 
 ## Getting started
 
@@ -78,7 +78,7 @@ If an update doesn't appear, the Pages screen in WordPress shows a notice when t
 
 ## Environment variables
 
-Set these in Vercel (Project → Settings → Environment Variables) and in `.env.local` for local work. They are never committed; see `.env.example`.
+Set these in Netlify (Site configuration → Environment variables) and in `.env.local` for local work. They are never committed; see `.env.example`.
 
 | Variable | Purpose |
 |---|---|
@@ -87,25 +87,42 @@ Set these in Vercel (Project → Settings → Environment Variables) and in `.en
 | `DAYDREAM_WP_APP_PASSWORD` | That user's Application Password |
 | `DAYDREAM_REVALIDATE_SECRET` | Shared with WordPress; signs publish webhooks |
 | `DAYDREAM_PREVIEW_SECRET` | Shared with WordPress; signs preview links |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata and the sitemap |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata and the sitemap. Unset means Netlify's site URL. |
 
 Make each secret with `openssl rand -hex 32`.
 
 The WordPress side needs these in `wp-config.php`:
 
 ```php
-define( 'DAYDREAM_FRONTEND_URL', 'https://your-vercel-domain' );
-define( 'DAYDREAM_REVALIDATE_SECRET', '…same value as Vercel…' );
-define( 'DAYDREAM_PREVIEW_SECRET', '…same value as Vercel…' );
+define( 'DAYDREAM_FRONTEND_URL', 'https://your-site.netlify.app' );
+define( 'DAYDREAM_REVALIDATE_SECRET', '…same value as Netlify…' );
+define( 'DAYDREAM_PREVIEW_SECRET', '…same value as Netlify…' );
 ```
 
 ## Deploying
 
-1. In Vercel, **Add New → Project** and import `c4ss4ndr4/daydreamproject2027`. The defaults for Next.js are right.
-2. Add the environment variables above for Production and Preview.
-3. Deploy. Every push to `main` deploys production; every other branch gets a preview URL.
-4. Add `DAYDREAM_FRONTEND_URL` and the two secrets to WordPress, then publish a page and confirm it updates.
-5. When the domain is ready, add it in Vercel → Domains and set `NEXT_PUBLIC_SITE_URL`.
+WordPress stays on DreamHost shared hosting, which runs PHP but not Node.js. The public site runs on Netlify, which supports Next.js 16 with no extra configuration. The two talk over the REST API.
+
+**First time:**
+
+1. Sign up at netlify.com with your GitHub account.
+2. **Add new project → Import an existing project → GitHub**, then choose `daydreamproject2027`. Netlify detects Next.js; keep its suggested settings. The Node version comes from `.nvmrc`.
+3. Before deploying, add the environment variables above (Site configuration → Environment variables). Leave `NEXT_PUBLIC_SITE_URL` empty until there's a real domain.
+4. Deploy. Copy the site URL (`https://<name>.netlify.app`).
+5. On DreamHost, edit `wp-config.php` (SFTP, or the File Manager in the DreamHost panel) and add the three `define` lines above, using that URL and the same two secrets.
+6. Test: edit a project in WordPress, publish it, and reload it on the Netlify URL. Then try **Preview** on a draft.
+
+**Everyday:**
+
+- A push to `main` deploys production. Any other branch or pull request gets its own preview URL, which is kept out of search results.
+- Publishing in WordPress doesn't trigger a deploy. It refreshes the changed pages on the live site directly.
+- Netlify's free plan has a monthly credit allowance, and each production deploy uses some of it. Test on branches and merge to `main` in batches. If it runs low, the Personal plan is the next step up.
+
+**Going live on a domain:**
+
+1. In Netlify, go to Domain management → Add a domain.
+2. Netlify shows the DNS records to add. Add them where the domain's DNS is managed (the DreamHost panel, if the domain is registered there). Leave email (MX) records alone.
+3. Once HTTPS is active, set `NEXT_PUBLIC_SITE_URL` to the domain and update `DAYDREAM_FRONTEND_URL` in `wp-config.php` to match.
 
 ## Redirects from the old site
 
