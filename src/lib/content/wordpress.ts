@@ -10,7 +10,28 @@ import { z } from "zod";
  *   DAYDREAM_WP_APP_PASSWORD  an Application Password for that user, used only to read drafts
  */
 
-const TIMEOUT_MS = 8000;
+/*
+ * cassandr.amarshall.site is on shared hosting, where one REST request takes about 4 seconds
+ * and parallel requests slow each other down. So requests are queued a few at a time, builds
+ * wait longer than visitors would, and a slow or failed request is retried once.
+ */
+const IS_BUILD = process.env.NEXT_PHASE === "phase-production-build";
+const TIMEOUT_MS = IS_BUILD ? 30_000 : 12_000;
+const MAX_PARALLEL = 3;
+
+let active = 0;
+const waiting: (() => void)[] = [];
+
+async function queued<T>(task: () => Promise<T>): Promise<T> {
+  if (active >= MAX_PARALLEL) await new Promise<void>((resolve) => waiting.push(resolve));
+  active++;
+  try {
+    return await task();
+  } finally {
+    active--;
+    waiting.shift()?.();
+  }
+}
 
 export function wpBaseUrl(): string | null {
   const url = process.env.DAYDREAM_WP_URL?.trim();
@@ -52,11 +73,19 @@ export async function wpGet<T>(
     headers.Authorization = `Basic ${Buffer.from(`${user}:${pass.replace(/\s+/g, "")}`).toString("base64")}`;
   }
 
+  const attempt = () =>
+    queued(() => fetch(url, { headers, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" }));
+
   let res: Response;
   try {
-    res = await fetch(url, { headers, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
-  } catch (err) {
-    throw new WordPressError(`WordPress did not respond (${(err as Error).name}).`);
+    res = await attempt();
+    if (res.status >= 500) res = await attempt();
+  } catch {
+    try {
+      res = await attempt();
+    } catch (err) {
+      throw new WordPressError(`WordPress did not respond (${(err as Error).name}).`);
+    }
   }
 
   if (res.status === 404) return null;

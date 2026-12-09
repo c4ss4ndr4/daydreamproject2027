@@ -85,7 +85,9 @@ export async function getPage(slug: string) {
   if (usingSampleContent()) return samplePages[slug] ?? null;
   const pages = await wpGet(`/wp/v2/pages?slug=${encodeURIComponent(slug)}&_fields=slug,title,content`, WpPage);
   const page = pages?.[0];
-  return page ? Page.parse({ slug: page.slug, title: page.title.rendered, html: page.content.rendered }) : null;
+  if (page) return Page.parse({ slug: page.slug, title: page.title.rendered, html: page.content.rendered });
+  // Until the page exists in WordPress, keep the approved starter text rather than a blank page.
+  return samplePages[slug] ?? null;
 }
 
 /**

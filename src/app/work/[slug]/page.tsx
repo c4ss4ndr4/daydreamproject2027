@@ -4,9 +4,15 @@ import { Suspense } from "react";
 import { ProjectView } from "@/components/project-view";
 import { getProject, getProjects } from "@/lib/content";
 
+/**
+ * Only the featured projects are built ahead of time; every other project page is built on its
+ * first visit and then cached. This keeps builds short and light on the WordPress host.
+ * Cache Components needs at least one entry, so "_" (which renders the not-found page) stands
+ * in when nothing is featured yet.
+ */
 export async function generateStaticParams() {
-  const projects = await getProjects(["featured", "standard", "archive"]);
-  return projects.map((p) => ({ slug: p.slug }));
+  const projects = await getProjects(["featured"]);
+  return projects.length ? projects.map((p) => ({ slug: p.slug })) : [{ slug: "_" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {

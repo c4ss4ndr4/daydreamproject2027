@@ -4,9 +4,10 @@ import { Suspense } from "react";
 import { ProductView } from "@/components/product-view";
 import { getProduct, getProducts } from "@/lib/content";
 
+/** Cache Components needs at least one entry, so "_" (not found) stands in until the Lab has products. */
 export async function generateStaticParams() {
   const products = await getProducts();
-  return products.map((p) => ({ slug: p.slug }));
+  return products.length ? products.map((p) => ({ slug: p.slug })) : [{ slug: "_" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/lab/[slug]">): Promise<Metadata> {
