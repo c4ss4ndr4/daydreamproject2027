@@ -19,8 +19,10 @@ export default async function StudioPage() {
           <h2 id="contact-h" className="text-h2">
             Start a project
           </h2>
-          {/* Contact details aren’t confirmed yet; the inquiry form comes in a later milestone. */}
-          <p className="mt-4">[Contact details to come]</p>
+          <p className="mt-4">
+            Tell me about your project, your site or your idea. Email{" "}
+            <a href="mailto:cassandra@daydreamproject.com">cassandra@daydreamproject.com</a>.
+          </p>
         </section>
       </main>
     </>
