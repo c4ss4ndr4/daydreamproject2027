@@ -6,11 +6,21 @@ import { Blocks } from "./blocks";
 import { ContextLabel } from "./context-label";
 import { SkyHeader } from "./sky-header";
 
-/** A full case study. Empty fields are left out entirely, never shown as placeholders. */
+/**
+ * A full case study. Empty fields are left out entirely, never shown as placeholders.
+ *
+ * Pages migrated from cassandr.amarshall.site already carry their own screenshot and a
+ * "Project / Role / Tech Stack" column, so when the WordPress body has those, it is shown as
+ * written and the facts box and featured image are not repeated above it.
+ */
 export function ProjectView({ project }: { project: Project }) {
+  const bodyHtml = project.blocks.map((b) => b.html).join("");
+  const bodyHasFacts = /<h[2-4][^>]*>\s*(Role|Tech Stack)\s*:?/i.test(bodyHtml);
+  const bodyHasImage = /<img\b/i.test(bodyHtml);
   const when = years(project.yearStart, project.yearEnd);
   const role = [project.employer, project.role].filter(Boolean).join(", ");
   const facts: { label: string; value: React.ReactNode }[] = [];
+  const showFacts = !bodyHasFacts;
   if (project.client) facts.push({ label: "Client", value: project.client });
   if (role) facts.push({ label: "Role", value: role });
   if (when) facts.push({ label: "Year", value: when });
@@ -34,9 +44,14 @@ export function ProjectView({ project }: { project: Project }) {
           </div>
         }
       />
-      <main id="main" className="mx-auto grid max-w-content gap-x-16 gap-y-12 px-6 py-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <main
+        id="main"
+        className={`mx-auto grid max-w-content gap-x-16 gap-y-12 px-6 py-16 sm:px-10 ${
+          showFacts && facts.length ? "lg:grid-cols-[minmax(0,1fr)_20rem]" : ""
+        }`}
+      >
         <div className="min-w-0">
-          {project.featuredImage ? (
+          {project.featuredImage && !bodyHasImage ? (
             <Image
               src={project.featuredImage.url}
               alt={project.featuredImage.alt}
@@ -67,7 +82,7 @@ export function ProjectView({ project }: { project: Project }) {
           ) : null}
         </div>
         <aside aria-label="Project details" className="self-start border-t-2 border-ink pt-6">
-          {facts.length ? (
+          {showFacts && facts.length ? (
             <dl className="grid gap-5">
               {facts.map((f) => (
                 <div key={f.label}>

@@ -32,7 +32,8 @@ function BlockView({ block }: { block: Block }) {
       );
     }
   }
-  return <div dangerouslySetInnerHTML={{ __html: block.html }} />;
+  const wide = block.name === "core/columns" || /\balign(full|wide)\b/.test(block.html.slice(0, 300));
+  return <div className={wide ? "dd-wide" : undefined} dangerouslySetInnerHTML={{ __html: block.html }} />;
 }
 
 function Figure({ image, sizes = "(min-width: 48rem) 48rem, 100vw" }: { image: WpImage; sizes?: string }) {

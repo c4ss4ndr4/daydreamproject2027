@@ -112,8 +112,12 @@
   }
 
   /* Rich text coming from WordPress (case-study narratives, Studio page). */
-  .prose-dd {
+  /* Text keeps a readable measure; WordPress layout blocks (columns, wide groups) use the full width. */
+  .prose-dd > * {
     max-width: var(--container-measure);
+  }
+  .prose-dd > .dd-wide {
+    max-width: none;
   }
   .prose-dd > * + * {
     margin-block-start: 1.25em;
@@ -124,6 +128,38 @@
   .prose-dd blockquote { border-inline-start: 3px solid var(--color-grass); padding-inline-start: 1em; }
   .prose-dd figcaption { color: var(--color-ink-muted); font-size: var(--text-small); margin-block-start: 0.5em; }
   .prose-dd img { max-width: 100%; height: auto; }
+
+  /* WordPress Columns block, as published from the editor. Columns sit side by side from 48rem
+     up (keeping each column's flex-basis from the editor) and stack on smaller screens. */
+  .prose-dd .wp-block-columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem 3rem;
+    align-items: flex-start;
+  }
+  .prose-dd .wp-block-column {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .prose-dd .wp-block-column > * + *,
+  .prose-dd .wp-block-group > * + * {
+    margin-block-start: 1em;
+  }
+  .prose-dd .wp-block-column > :first-child,
+  .prose-dd .wp-block-group > :first-child,
+  .prose-dd .wp-block-column h2:first-child {
+    margin-block-start: 0;
+  }
+  @media (width < 48rem) {
+    .prose-dd .wp-block-column {
+      flex-basis: 100% !important;
+    }
+  }
+  @media (width >= 48rem) {
+    .prose-dd .wp-block-columns {
+      flex-wrap: nowrap;
+    }
+  }
 
   @media (forced-colors: active) {
     .btn, .context-label { border-color: CanvasText; }
