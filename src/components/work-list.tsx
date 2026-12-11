@@ -22,7 +22,8 @@ export function WorkList({ projects }: { projects: ProjectSummary[] }) {
               {project.title}
             </Link>
             <ContextLabel context={project.context} />
-            {role ? <span className="flex-[0_1_16rem] text-[1rem] text-ink-muted">{role}</span> : null}
+            {/* Always rendered, even when empty, so every context label lines up in the same column. */}
+            <span className="flex-[0_1_16rem] text-[1rem] text-ink-muted">{role}</span>
           </li>
         );
       })}
