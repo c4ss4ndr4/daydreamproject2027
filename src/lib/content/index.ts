@@ -7,7 +7,7 @@
  */
 import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
-import { Page, Preview, Product, ProductSummary, Project, ProjectSummary, type Tier } from "./schema";
+import { type Block, Page, Preview, Product, ProductSummary, Project, ProjectSummary, type Tier } from "./schema";
 import { samplePages, sampleProducts, sampleProjects } from "./sample";
 import { wpBaseUrl, wpGet } from "./wordpress";
 
@@ -45,7 +45,8 @@ export async function getProject(slug: string) {
   cacheTag(tags.project(slug));
 
   if (usingSampleContent()) return sampleProjects.find((p) => p.slug === slug) ?? null;
-  return wpGet(`/daydream/v1/projects/${encodeURIComponent(slug)}`, Project);
+  const project = await wpGet(`/daydream/v1/projects/${encodeURIComponent(slug)}`, Project);
+  return project ? { ...project, blocks: project.blocks.map(localizeBlock) } : null;
 }
 
 export async function getProducts() {
@@ -68,26 +69,37 @@ export async function getProduct(slug: string) {
   return wpGet(`/daydream/v1/products/${encodeURIComponent(slug)}`, Product);
 }
 
-const WpPage = z.array(
-  z.object({
-    slug: z.string(),
-    title: z.object({ rendered: z.string() }),
-    content: z.object({ rendered: z.string() }),
-  }),
-);
+const WpSitePage = z.object({ slug: z.string(), title: z.string(), html: z.string() });
 
-/** A core WordPress page by slug (e.g. "studio"). */
-export async function getPage(slug: string) {
+/**
+ * The Studio or Lab page from WordPress (Published or Private: Private keeps it off the old
+ * site's public pages). Until it exists, the approved starter text is used instead of a blank.
+ */
+export async function getPage(slug: "studio" | "lab") {
   "use cache";
   cacheLife("days");
   cacheTag(tags.page(slug));
 
   if (usingSampleContent()) return samplePages[slug] ?? null;
-  const pages = await wpGet(`/wp/v2/pages?slug=${encodeURIComponent(slug)}&_fields=slug,title,content`, WpPage);
-  const page = pages?.[0];
-  if (page) return Page.parse({ slug: page.slug, title: page.title.rendered, html: page.content.rendered });
-  // Until the page exists in WordPress, keep the approved starter text rather than a blank page.
+  const page = await wpGet(`/daydream/v1/page/${slug}`, WpSitePage);
+  if (page && page.html.trim()) return Page.parse({ ...page, html: localizeLinks(page.html) });
   return samplePages[slug] ?? null;
+}
+
+/**
+ * Links to project pages on the old site (…/portfolio/<slug>/) point to this site's
+ * /work/<slug> instead, so visitors stay on Daydream. Other links are left as written.
+ */
+function localizeLinks(html: string): string {
+  const base = wpBaseUrl();
+  if (!base) return html;
+  const host = new URL(base).host.replace(/^www\./, "").replace(/\./g, "\\.");
+  const pattern = new RegExp(`href=(["'])https?://(?:www\\.)?${host}/portfolio/([a-z0-9-]+)/?(["'])`, "g");
+  return html.replace(pattern, (_m, q1: string, slug: string, q2: string) => `href=${q1}/work/${slug}${q2}`);
+}
+
+function localizeBlock(block: Block): Block {
+  return { ...block, html: localizeLinks(block.html), innerBlocks: block.innerBlocks.map(localizeBlock) };
 }
 
 /**
