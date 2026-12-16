@@ -116,6 +116,7 @@ WordPress stays on DreamHost shared hosting, which runs PHP but not Node.js. The
 
 - A push to `main` deploys production. Any other branch or pull request gets its own preview URL, which is kept out of search results.
 - Publishing in WordPress doesn't trigger a deploy. It refreshes the changed pages on the live site directly.
+- If a WordPress edit doesn't show up on the live site, the publish webhook didn't arrive. A new production deploy rebuilds every page with the current WordPress content.
 - Netlify's free plan has a monthly credit allowance, and each production deploy uses some of it. Test on branches and merge to `main` in batches. If it runs low, the Personal plan is the next step up.
 
 **Going live on a domain:**
