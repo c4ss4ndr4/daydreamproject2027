@@ -11,7 +11,7 @@ export default async function Home() {
     <>
       <SkyHeader
         size="home"
-        title="Make the world, and the world wide web, cleaner, more beautiful, and easier to use."
+        title="Make the world — and the world wide web — cleaner, more beautiful, and easier to use."
         intro={
           <p>
             Daydream Project is the studio of Cassandra Marshall. I’ve been designing and building websites since 2000,
